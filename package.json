@@ -1,0 +1,21 @@
+{
+  "name": "turkpatent-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MCP server for searching TÜRKPATENT (Turkish Patent and Trademark Office) trademark records",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "turkpatent-mcp": "index.js"
+  },
+  "scripts": {
+    "test": "node --test test.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "playwright-core": "^1.66.1",
+    "zod": "^4.6.7"
+  }
+}
