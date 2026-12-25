@@ -1,3 +1,5 @@
+<img src="assets/banner.png" alt="turkpatent-mcp: yapay zeka asistanınızdan marka araştırması" width="100%">
+
 # turkpatent-mcp
 
 Yapay zeka asistanınızdan TÜRKPATENT marka araştırması yapmanızı sağlayan MCP sunucusu. Claude Code, Claude Desktop, Codex ve stdio destekleyen diğer MCP istemcileriyle kullanılabilir.
