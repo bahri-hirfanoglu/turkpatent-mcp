@@ -18,14 +18,14 @@ function resolveClasses(input) {
   return { niceClasses, naceMapping }
 }
 
-const server = new McpServer({ name: 'turkpatent-mcp', version: '1.0.0' })
+const server = new McpServer({ name: 'turkpatent-mcp', version: '1.0.1' })
 
 function tool(name, description, shape, openWorldHint, run) {
   server.registerTool(name, {
     description,
     inputSchema: z.strictObject(shape),
     annotations: { readOnlyHint: true, openWorldHint },
-  }, async (input) => ({ content: [{ type: 'text', text: JSON.stringify(await run(input), null, 2) }] }))
+  }, async (input) => ({ content: [{ type: 'text', text: JSON.stringify(await run(input)) }] }))
 }
 
 tool('search_trademarks', 'Search the TÜRKPATENT (Turkish Patent and Trademark Office) trademark database by trademark name and/or applicant/owner. A null status means "unknown", not that the trademark is valid or invalid.', {
