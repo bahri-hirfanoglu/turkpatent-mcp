@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>turkpatent-mcp: Asistanınızdan TÜRKPATENT marka araştırması</title>
+<meta name="description" content="Claude Code, Claude Desktop, Codex ve diğer MCP istemcilerinden TÜRKPATENT marka araştırması yapmanızı sağlayan açık kaynak MCP sunucusu. Resmi bir TÜRKPATENT ürünü değildir.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="turkpatent-mcp: Asistanınızdan TÜRKPATENT marka araştırması">
+<meta property="og:description" content="Marka arama, benzerlik taraması, başvuru detayı ve NACE için Nice sınıfı önerisi sunan açık kaynak MCP sunucusu. Resmi bir TÜRKPATENT ürünü değildir.">
+<meta property="og:url" content="https://bahri-hirfanoglu.github.io/turkpatent-mcp/">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:image" content="https://raw.githubusercontent.com/bahri-hirfanoglu/turkpatent-mcp/main/assets/banner.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://bahri-hirfanoglu.github.io/turkpatent-mcp/">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1d2126" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2126'/%3E%3Cpath d='M12 7H7v18h5M20 7h5v18h-5' fill='none' stroke='%23e5202b' stroke-width='3.5'/%3E%3Crect x='13' y='13' width='6' height='6' fill='%23f4f3ee'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap">
+<style>
+:root {
+  --bg: #f3f4f6;
+  --surface: #ffffff;
+  --ink: #1d2126;
+  --muted: #555c66;
+  --rule: #d3d7dd;
+  --red: #e5202b;
+  --accent: #c4121d;
+  --on-red: #fff;
+  --code: #e8eaee;
+  --cell: #e4e7eb;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --display: "Bricolage Grotesque", var(--sans);
+  --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1d2126;
+    --surface: #272c33;
+    --ink: #f4f3ee;
+    --muted: #a4acb6;
+    --rule: #3a4049;
+    --accent: #ff6b70;
+    --code: #15181c;
+    --cell: #2a2f36;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1.0625rem/1.6 var(--sans); }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+code, pre { font-family: var(--mono); font-size: 0.875em; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure, pre { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+h1, h2 { font-family: var(--display); font-weight: 800; letter-spacing: -0.025em; text-wrap: balance; }
+[hidden] { display: none !important; }
+[id] { scroll-margin-top: 1rem; }
+
+.wrap { max-width: 68rem; margin-inline: auto; padding-inline: clamp(1.25rem, 5vw, 2.5rem); }
+.skip { position: absolute; left: 1rem; top: -4rem; background: var(--ink); color: var(--bg); padding: 0.6rem 1rem; z-index: 2; }
+.skip:focus { top: 1rem; color: var(--bg); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.25rem; }
+.brand { font: 800 1.3rem/1.2 var(--display); letter-spacing: -0.02em; text-decoration: none; }
+.brand:hover { color: inherit; }
+.brand span { color: var(--red); }
+.nav { display: flex; gap: 1.5rem; font-size: 0.95rem; }
+.nav a { text-decoration: none; padding-block: 0.4rem; }
+.nav a:hover { text-decoration: underline; }
+
+.hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: clamp(2rem, 5vw, 4rem); align-items: center; padding-block: clamp(2.5rem, 7vw, 5.5rem) clamp(3rem, 8vw, 6rem); }
+.eyebrow { font: 600 0.8rem var(--mono); color: var(--accent); margin-bottom: 1.1rem; }
+h1 { font-size: clamp(2.1rem, 1.2rem + 3.6vw, 3.5rem); line-height: 1.06; }
+.lede { margin-top: 1.25rem; font-size: 1.15rem; color: var(--muted); max-width: 34rem; }
+.ask { margin-top: 1.5rem; padding-left: 1rem; border-left: 3px solid var(--red); max-width: 34rem; }
+.ask span { display: block; font: 500 0.75rem var(--mono); color: var(--muted); }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+.btn { display: inline-flex; align-items: center; min-height: 2.9rem; padding: 0 1.4rem; border: 1px solid var(--ink); border-radius: 2px; font-weight: 600; text-decoration: none; transition: background-color 0.15s, color 0.15s; }
+.btn:hover { background: var(--ink); color: var(--bg); }
+.btn.primary { background: var(--red); border-color: var(--red); color: var(--on-red); }
+.btn.primary:hover { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.fine { margin-top: 1.25rem; font-size: 0.875rem; color: var(--muted); }
+
+.frame { position: relative; padding: 1.5rem 1.75rem; }
+.frame::before, .frame::after { content: ""; position: absolute; top: 0; bottom: 0; width: 2rem; border: 6px solid var(--red); pointer-events: none; }
+.frame::before { left: 0; border-right: 0; }
+.frame::after { right: 0; border-left: 0; }
+.frame figcaption { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.75rem; font-size: 0.875rem; color: var(--muted); }
+.tag { font: 700 0.72rem var(--mono); color: var(--on-red); background: var(--red); padding: 0.3rem 0.6rem; }
+.demo { background: var(--surface); border: 1px solid var(--rule); }
+.step { padding: 1rem 1.1rem; }
+.step + .step { border-top: 1px dashed var(--rule); }
+.who { display: block; font: 500 0.75rem var(--mono); color: var(--muted); margin-bottom: 0.3rem; }
+.call code { font-weight: 700; }
+.call pre { margin-top: 0.4rem; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+.hit { display: grid; grid-template-columns: auto minmax(2rem, 1fr) auto; align-items: center; gap: 0.8rem; }
+.hit strong { font-family: var(--mono); font-size: 0.95rem; }
+.meter { height: 6px; background: var(--cell); overflow: hidden; }
+.meter i { display: block; height: 100%; width: 99%; background: var(--red); transform-origin: left; }
+.hit small { font-size: 0.875rem; color: var(--muted); white-space: nowrap; }
+.hit small b { color: var(--ink); font-family: var(--mono); }
+
+.section { border-top: 1px solid var(--rule); padding-block: clamp(2.5rem, 6vw, 4.5rem); display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: 1.5rem 3rem; }
+#araclar { grid-template-rows: auto 1fr; }
+h2 { font-size: 1.8rem; line-height: 1.12; }
+
+.tools { grid-row: span 2; }
+.tools div { display: grid; grid-template-columns: minmax(0, 16rem) minmax(0, 1fr); gap: 0.25rem 1.5rem; padding-block: 1rem; border-top: 1px solid var(--rule); }
+.tools div:first-child { border-top: 0; padding-top: 0.2rem; }
+.tools dt { font: 700 0.95rem/1.7 var(--mono); overflow-wrap: anywhere; }
+.nice { max-width: 20rem; }
+.nice div { counter-reset: nice; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; }
+.nice i { counter-increment: nice; aspect-ratio: 1; display: grid; place-items: center; background: var(--cell); color: var(--muted); font: 500 0.7rem var(--mono); }
+.nice i::before { content: counter(nice, decimal-leading-zero); }
+.nice i:nth-child(9), .nice i:nth-child(35), .nice i:nth-child(42) { background: var(--red); color: var(--on-red); font-weight: 700; }
+.nice figcaption { margin-top: 0.75rem; font-size: 0.875rem; color: var(--muted); }
+
+.reqs { display: flex; flex-wrap: wrap; gap: 0.4rem 1.75rem; padding-bottom: 1.5rem; margin-bottom: 1.75rem; border-bottom: 1px solid var(--rule); }
+.reqs b { font: 500 0.75rem var(--mono); color: var(--muted); display: block; }
+.steps { counter-reset: step; display: grid; gap: 2.25rem; }
+.steps > li { counter-increment: step; min-width: 0; }
+.steps h3 { font-size: 1.1rem; margin-bottom: 0.85rem; }
+.steps h3::before { content: counter(step) "."; font-family: var(--mono); color: var(--accent); margin-right: 0.6rem; }
+.steps p { color: var(--muted); font-size: 0.95rem; }
+.steps p + .code, .steps .code + p, .tabs + .panel, .panel + .panel { margin-top: 0.85rem; }
+.steps p code { color: var(--ink); overflow-wrap: anywhere; }
+.code { border: 1px solid var(--rule); background: var(--code); overflow: hidden; }
+.code-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.75rem; padding: 0 0.6rem 0 1rem; border-bottom: 1px solid var(--rule); font: 500 0.78rem var(--mono); color: var(--muted); }
+.code-head span { overflow-wrap: anywhere; }
+.code pre { padding: 1rem; overflow-x: auto; line-height: 1.65; }
+.copy { flex: none; min-width: 5.6rem; min-height: 1.9rem; padding: 0 0.75rem; font: 600 0.78rem var(--sans); color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 2px; cursor: pointer; }
+.copy:hover { border-color: var(--ink); }
+.tabs { display: flex; gap: 0.25rem; margin-top: 1rem; border-bottom: 1px solid var(--rule); overflow-x: auto; }
+.tabs button { flex: none; font: 600 0.95rem var(--sans); color: var(--muted); background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; padding: 0.65rem 0.9rem; cursor: pointer; }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--red); }
+.tabs button:focus-visible { outline-offset: -2px; }
+.panel h4 { font-size: 1rem; margin: 1.25rem 0 0.5rem; }
+.js .panel h4 { display: none; }
+
+.notes li { padding-block: 1rem; border-top: 1px solid var(--rule); color: var(--muted); }
+.notes li:first-child { border-top: 0; padding-top: 0.2rem; }
+.notes strong { color: var(--ink); }
+.more { margin-top: 0.75rem; font-size: 0.95rem; }
+
+.foot { border-top: 1px solid var(--rule); padding-block: 1.75rem 2.5rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem; font-size: 0.9rem; color: var(--muted); }
+.foot nav { display: flex; gap: 1.5rem; }
+
+@media (max-width: 54rem) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .section, #araclar { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .tools { grid-row: auto; }
+}
+@media (max-width: 36rem) {
+  .nav a:not(.keep) { display: none; }
+  .tools div { grid-template-columns: minmax(0, 1fr); }
+  .btn { flex: 1 1 auto; justify-content: center; }
+  .frame { padding: 1.25rem 1.1rem; }
+  .tabs { gap: 0; }
+  .tabs button { padding-inline: 0.55rem; }
+  .code-head { gap: 0.5rem; font-size: 0.74rem; }
+  .frame::before, .frame::after { width: 1.5rem; border-width: 5px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .step { animation: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i) * 0.3s + 0.15s); }
+  .meter i { animation: fill 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 1.1s both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+  @keyframes fill { from { transform: scaleX(0); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .btn { transition: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">İçeriğe geç</a>
+
+<header class="wrap top">
+  <a class="brand" href="#main">turkpatent<span>-mcp</span></a>
+  <nav class="nav" aria-label="Sayfa">
+    <a href="#araclar">Araçlar</a>
+    <a href="#kurulum">Kurulum</a>
+    <a href="#sinirlar">Sınırlar</a>
+    <a class="keep" href="https://github.com/bahri-hirfanoglu/turkpatent-mcp">GitHub</a>
+  </nav>
+</header>
+
+<main id="main" class="wrap">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Açık kaynak MCP sunucusu</p>
+      <h1>Asistanınıza sorun, TÜRKPATENT'te marka arasın.</h1>
+      <p class="lede">Claude Code, Claude Desktop, Codex ve stdio destekleyen diğer MCP istemcilerinden TÜRKPATENT marka araştırması yapmanızı sağlayan MCP sunucusu.</p>
+      <p class="ask"><span>Örnek soru</span>“Mavi Deniz adında restoran markası var mı?”</p>
+      <div class="actions">
+        <a class="btn primary" href="#kurulum">Kurulum</a>
+        <a class="btn" href="https://github.com/bahri-hirfanoglu/turkpatent-mcp">GitHub</a>
+      </div>
+      <p class="fine">Resmi bir TÜRKPATENT ürünü değildir ve kurumla bir bağlantısı yoktur.</p>
+    </div>
+
+    <figure class="frame">
+      <figcaption><span class="tag">Örnek</span>Temsili bir konuşma</figcaption>
+      <div class="demo">
+      <div class="step" style="--i:0">
+        <span class="who">Siz</span>
+        <p>Trendiol diye marka almak istiyorum, NACE 47.91</p>
+      </div>
+      <div class="step call" style="--i:1">
+        <span class="who">Araç çağrısı</span>
+        <code>find_similar_trademarks</code>
+        <pre>{ "name": "Trendiol", "nace": ["47.91"] }</pre>
+      </div>
+      <div class="step" style="--i:2">
+        <span class="who">Sonuç</span>
+        <p class="hit"><strong>trendyol</strong><span class="meter" aria-hidden="true"><i></i></span><small>benzerlik <b>99</b>/100</small></p>
+      </div>
+      </div>
+    </figure>
+  </section>
+
+  <section class="section" id="araclar" aria-labelledby="araclar-title">
+    <h2 id="araclar-title">Dört araç</h2>
+    <dl class="tools">
+      <div><dt>search_trademarks</dt><dd>Marka adına veya sahibine göre arar, Nice sınıfı ya da NACE koduyla filtreler.</dd></div>
+      <div><dt>find_similar_trademarks</dt><dd>Benzer yazılan ve okunan markaları tarar, 0-100 arası puanla sıralar.</dd></div>
+      <div><dt>get_trademark</dt><dd>Başvuru numarasıyla sahip, sınıflar, mal/hizmet listesi ve işlem geçmişini getirir.</dd></div>
+      <div><dt>nace_to_nice</dt><dd>NACE faaliyet kodları için Nice sınıfı önerir.</dd></div>
+    </dl>
+    <figure class="nice">
+      <div aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <figcaption>Örnek: <code>nace_to_nice</code>, NACE 62.01 ve 47.91 için 45 Nice sınıfından 9, 35 ve 42'yi önerir.</figcaption>
+    </figure>
+  </section>
+
+  <section class="section" id="kurulum" aria-labelledby="kurulum-title">
+    <h2 id="kurulum-title">Kurulum</h2>
+    <div>
+      <ul class="reqs" aria-label="Gereksinimler">
+        <li><b>Gereksinim</b>Node.js 20 veya üzeri</li>
+        <li><b>Gereksinim</b>Google Chrome (arka planda çalışır, pencere açılmaz)</li>
+      </ul>
+      <ol class="steps">
+        <li>
+          <h3>Projeyi indirin</h3>
+          <div class="code"><div class="code-head"><span>Terminal</span></div><pre><code>git clone https://github.com/bahri-hirfanoglu/turkpatent-mcp.git
+cd turkpatent-mcp
+npm install</code></pre></div>
+        </li>
+        <li>
+          <h3>İstemcinize ekleyin</h3>
+          <p>Örneklerde <code>/tam/yol/turkpatent-mcp</code> yerine projeyi indirdiğiniz klasörü yazın.</p>
+          <div class="tabs" role="tablist" aria-label="MCP istemcisi" hidden>
+            <button type="button" role="tab" id="tab-claude-code" aria-controls="panel-claude-code">Claude Code</button>
+            <button type="button" role="tab" id="tab-claude-desktop" aria-controls="panel-claude-desktop">Claude Desktop</button>
+            <button type="button" role="tab" id="tab-codex" aria-controls="panel-codex">Codex</button>
+          </div>
+          <div class="panel" id="panel-claude-code">
+            <h4>Claude Code</h4>
+            <div class="code"><div class="code-head"><span>Terminal</span></div><pre><code>claude mcp add -s user turkpatent -- node /tam/yol/turkpatent-mcp/index.js</code></pre></div>
+          </div>
+          <div class="panel" id="panel-claude-desktop">
+            <h4>Claude Desktop</h4>
+            <div class="code"><div class="code-head"><span>claude_desktop_config.json</span></div><pre><code>{
+  "mcpServers": {
+    "turkpatent": {
+      "command": "node",
+      "args": ["/tam/yol/turkpatent-mcp/index.js"]
+    }
+  }
+}</code></pre></div>
+            <p>Windows'ta yolu <code>C:/projeler/turkpatent-mcp/index.js</code> gibi düz eğik çizgiyle yazın.</p>
+          </div>
+          <div class="panel" id="panel-codex">
+            <h4>Codex</h4>
+            <div class="code"><div class="code-head"><span>~/.codex/config.toml</span></div><pre><code>[mcp_servers.turkpatent]
+command = "node"
+args = ["/tam/yol/turkpatent-mcp/index.js"]
+tool_timeout_sec = 120</code></pre></div>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="sinirlar" aria-labelledby="sinirlar-title">
+    <h2 id="sinirlar-title">Sınırlar ve yasal not</h2>
+    <div>
+      <ul class="notes">
+        <li><strong>Resmi bir TÜRKPATENT ürünü değildir.</strong> Kurumla bir bağlantısı yoktur.</li>
+        <li><strong>Hukuki görüş değildir.</strong> Sonuçlar bilgilendirme amaçlıdır. Başvurudan önce bir marka vekiline danışın.</li>
+        <li><strong>Benzer kayıt çıkmaması, markanın boşta olduğu anlamına gelmez.</strong> TÜRKPATENT'te bulanık arama yoktur. Araç en çok 6 farklı sorgu dener ve her birinin ilk 20 kaydına bakar.</li>
+        <li><strong>NACE eşlemesi öneridir.</strong> Markalar NACE ile değil Nice sınıflarıyla tescillenir ve ikisi arasında resmi bir tablo yoktur. Eşlemeyi kendi mal/hizmet listenizle doğrulayın.</li>
+      </ul>
+      <p class="more"><a href="https://github.com/bahri-hirfanoglu/turkpatent-mcp#bilinen-sınırlar">Bilinen sınırların tamamı README'de</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <div class="foot">
+    <span>turkpatent-mcp. Resmi bir TÜRKPATENT ürünü değildir.</span>
+    <nav aria-label="Alt bağlantılar">
+      <a href="https://github.com/bahri-hirfanoglu/turkpatent-mcp">GitHub</a>
+      <a href="https://github.com/bahri-hirfanoglu/turkpatent-mcp/blob/HEAD/LICENSE">MIT lisansı</a>
+    </nav>
+  </div>
+</footer>
+
+<p class="sr-only" role="status" id="copy-status"></p>
+
+<script>
+document.documentElement.classList.add('js')
+
+const tablist = document.querySelector('[role="tablist"]')
+const tabs = [...tablist.querySelectorAll('[role="tab"]')]
+const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')))
+
+function selectTab(index, focus) {
+  tabs.forEach((tab, i) => {
+    tab.setAttribute('aria-selected', i === index)
+    tab.tabIndex = i === index ? 0 : -1
+    panels[i].hidden = i !== index
+  })
+  if (focus) tabs[index].focus()
+}
+
+panels.forEach((panel, i) => {
+  panel.setAttribute('role', 'tabpanel')
+  panel.setAttribute('aria-labelledby', tabs[i].id)
+})
+tabs.forEach((tab, i) => tab.addEventListener('click', () => selectTab(i)))
+tablist.addEventListener('keydown', (event) => {
+  const current = tabs.indexOf(document.activeElement)
+  const next = {
+    ArrowRight: (current + 1) % tabs.length,
+    ArrowLeft: (current - 1 + tabs.length) % tabs.length,
+    Home: 0,
+    End: tabs.length - 1,
+  }[event.key]
+  if (current < 0 || next === undefined) return
+  event.preventDefault()
+  selectTab(next, true)
+})
+tablist.hidden = false
+selectTab(0)
+
+const copyStatus = document.getElementById('copy-status')
+document.querySelectorAll('.code').forEach((block) => {
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.className = 'copy'
+  button.textContent = 'Kopyala'
+  button.addEventListener('click', async () => {
+    let label = 'Kopyalandı'
+    try {
+      await navigator.clipboard.writeText(block.querySelector('code').textContent)
+    } catch {
+      label = 'Başarısız'
+    }
+    button.textContent = copyStatus.textContent = label
+    setTimeout(() => { button.textContent = 'Kopyala'; copyStatus.textContent = '' }, 2000)
+  })
+  block.querySelector('.code-head').append(button)
+})
+</script>
+</body>
+</html>
